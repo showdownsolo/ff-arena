@@ -4,79 +4,39 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FF ARENA | Gaming Community</title>
-<meta name="description" content="FF ARENA - Gaming tournaments, competitions and gaming news.">
-
+<title>FF ARENA | Official Gaming Website</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{
- background:#080808;color:white;
- font-family:Arial,sans-serif;
-}
-header{
- background:#111;padding:18px 6%;
- display:flex;justify-content:space-between;
- align-items:center;flex-wrap:wrap;
- border-bottom:2px solid #e32626;
-}
-.logo{font-size:25px;font-weight:900;color:#ff3030}
-nav{display:flex;gap:17px;flex-wrap:wrap}
+body{background:#080808;color:white;font-family:Arial,sans-serif}
+header{background:#111;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;border-bottom:2px solid #e32626}
+.logo{font-size:26px;font-weight:900;color:#ff3030}
+nav{display:flex;gap:15px;flex-wrap:wrap}
 nav a{color:white;text-decoration:none;font-size:14px}
 nav a:hover{color:#ff3030}
-.hero{
- min-height:430px;padding:90px 20px;
- text-align:center;display:flex;
- flex-direction:column;justify-content:center;
- background:linear-gradient(120deg,#190000,#090909 60%,#300000);
-}
+.hero{min-height:420px;padding:85px 20px;text-align:center;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(120deg,#240000,#090909 65%,#350000)}
 .hero h1{font-size:clamp(38px,8vw,65px);color:#ff3030}
-.hero p{color:#ccc;margin:18px auto;max-width:500px;line-height:1.7}
-.btn{
- display:inline-block;background:#e32626;color:white;
- padding:13px 24px;border-radius:6px;
- text-decoration:none;font-weight:bold;
-}
+.hero p{color:#ccc;line-height:1.7;margin:18px auto;max-width:520px}
+.btn,button{display:inline-block;background:#e32626;color:white;padding:13px 22px;border:0;border-radius:7px;text-decoration:none;font-weight:bold;cursor:pointer}
 section{padding:55px 7%}
 .heading{text-align:center;font-size:29px;color:#ff3030;margin-bottom:30px}
-.games,.features{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
- gap:20px;
-}
-.card{
- background:#171717;border:1px solid #333;
- border-radius:12px;padding:25px;
- text-align:center;
-}
+.games,.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
+.card{background:#191919;border:1px solid #333;border-radius:12px;padding:23px;text-align:center}
 .card h3{color:#ff4040;margin-bottom:12px}
 .card p{color:#bbb;line-height:1.6}
-.tournament{
- background:#171717;border:1px solid #e32626;
- border-radius:12px;padding:20px;margin:15px auto;
- max-width:600px;
-}
+.tournament{background:#191919;border:1px solid #e32626;border-radius:12px;padding:20px;margin:15px auto;max-width:600px}
 .tournament h3{color:#ff4040;margin-bottom:12px}
 .tournament p{color:#ccc;margin:8px 0}
-.status{color:#55dc83;font-weight:bold}
-.news-item{
- background:#171717;padding:20px;
- border-left:3px solid #e32626;border-radius:8px;
- margin:12px auto;max-width:600px;color:#ddd;
-}
-footer{
- background:#111;text-align:center;
- padding:30px 15px;border-top:2px solid #e32626;
- color:#999;line-height:2;
-}
+.status{color:#55dc83!important}
+.news-item{background:#191919;padding:20px;border-left:3px solid #e32626;border-radius:8px;margin:12px auto;max-width:600px;color:#ddd}
+input,select{width:100%;padding:13px;margin:9px 0;background:#252525;color:white;border:1px solid #444;border-radius:7px}
+#registrationMessage{margin-top:12px;color:#65e69a}
+footer{background:#111;text-align:center;padding:30px 15px;border-top:2px solid #e32626;color:#999;line-height:2}
 footer strong{color:#ff3030}
 #publicTournamentList{text-align:center;color:#bbb}
-@media(max-width:550px){
- header{justify-content:center;gap:15px}
- nav{justify-content:center}
- section{padding:40px 5%}
-}
+@media(max-width:550px){header{justify-content:center;gap:15px}nav{justify-content:center}section{padding:40px 5%}}
 </style>
 </head>
 
@@ -88,6 +48,7 @@ footer strong{color:#ff3030}
 <a href="#home">Home</a>
 <a href="#games">Games</a>
 <a href="#tournaments">Tournaments</a>
+<a href="#register">Register</a>
 <a href="#leaderboard">Leaderboard</a>
 <a href="#news">News</a>
 <a href="#contact">Contact</a>
@@ -96,25 +57,16 @@ footer strong{color:#ff3030}
 
 <section class="hero" id="home">
 <h1>WELCOME TO FF ARENA</h1>
-<p>Your gaming destination. Discover tournaments, compete with players and become a champion!</p>
+<p>Your ultimate gaming destination. Join tournaments, register as a player and show your gaming skills!</p>
 <a href="#tournaments" class="btn">EXPLORE TOURNAMENTS</a>
 </section>
 
 <section id="games">
 <h2 class="heading">🎮 OUR GAMES</h2>
 <div class="games">
-<div class="card">
-<h3>FREE FIRE</h3>
-<p>Join the battle and show your gaming skills.</p>
-</div>
-<div class="card">
-<h3>FREE FIRE MAX</h3>
-<p>Enter the arena and compete with other players.</p>
-</div>
-<div class="card">
-<h3>BGMI</h3>
-<p>Get ready for exciting gaming competitions.</p>
-</div>
+<div class="card"><h3>FREE FIRE</h3><p>Join the battle and show your gaming skills.</p></div>
+<div class="card"><h3>FREE FIRE MAX</h3><p>Enter the arena and compete with players.</p></div>
+<div class="card"><h3>BGMI</h3><p>Get ready for exciting gaming competitions.</p></div>
 </div>
 </section>
 
@@ -123,47 +75,45 @@ footer strong{color:#ff3030}
 <div id="publicTournamentList">Loading tournaments...</div>
 </section>
 
+<section id="register">
+<h2 class="heading">📝 PLAYER REGISTRATION</h2>
+<div class="card" style="max-width:500px;margin:auto">
+<h3>JOIN FF ARENA</h3>
+<form id="playerForm">
+<input id="playerName" placeholder="Your Game Name" required maxlength="30">
+<select id="playerGame" required>
+<option value="">Select Game</option>
+<option>Free Fire</option>
+<option>Free Fire MAX</option>
+<option>BGMI</option>
+</select>
+<input id="playerUID" placeholder="Your Game UID" required maxlength="30">
+<button type="submit" style="width:100%">REGISTER NOW</button>
+</form>
+<p id="registrationMessage"></p>
+</div>
+</section>
+
 <section id="leaderboard">
 <h2 class="heading">🏆 LEADERBOARD</h2>
-<div class="card">
-<h3>TOP PLAYERS</h3>
-<p>Leaderboard coming soon. Stay tuned!</p>
-</div>
+<div class="card"><h3>TOP PLAYERS</h3><p>Leaderboard coming soon. Stay tuned!</p></div>
 </section>
 
 <section id="news">
 <h2 class="heading">📰 GAMING NEWS</h2>
-<div class="news-item">
-<strong>FF ARENA IS LIVE!</strong>
-<p>Our gaming community website is now online.</p>
-</div>
-<div class="news-item">
-<strong>TOURNAMENT UPDATES</strong>
-<p>Check this page regularly for new tournaments.</p>
-</div>
+<div class="news-item"><strong>FF ARENA IS LIVE!</strong><p>Our gaming community website is now online.</p></div>
+<div class="news-item"><strong>TOURNAMENT UPDATES</strong><p>Check this page regularly for new tournaments.</p></div>
 </section>
 
 <section class="features">
-<div class="card">
-<h3>🏆 COMPETE</h3>
-<p>Take part in gaming tournaments.</p>
-</div>
-<div class="card">
-<h3>🔥 IMPROVE</h3>
-<p>Build your skills and gaming experience.</p>
-</div>
-<div class="card">
-<h3>🎯 ACHIEVE</h3>
-<p>Work towards becoming a champion.</p>
-</div>
+<div class="card"><h3>🏆 COMPETE</h3><p>Take part in gaming tournaments.</p></div>
+<div class="card"><h3>🔥 IMPROVE</h3><p>Build your gaming skills.</p></div>
+<div class="card"><h3>🎯 ACHIEVE</h3><p>Work towards becoming a champion.</p></div>
 </section>
 
 <section id="contact">
 <h2 class="heading">CONTACT US</h2>
-<div class="card">
-<h3>FF ARENA SUPPORT</h3>
-<p>For website-related questions and updates, stay connected with FF ARENA.</p>
-</div>
+<div class="card"><h3>FF ARENA SUPPORT</h3><p>Stay connected with FF ARENA for website updates.</p></div>
 </section>
 
 <footer>
@@ -183,19 +133,19 @@ async function showPublicTournaments(){
  list.textContent="Loading tournaments...";
 
  const {data,error}=await tournamentDB
-  .from("tournaments")
-  .select("id,title,game,tournament_date,prize,status")
-  .order("tournament_date",{ascending:true});
+ .from("tournaments")
+ .select("id,title,game,tournament_date,prize,status")
+ .order("tournament_date",{ascending:true});
 
  if(error){
-  list.textContent="Unable to load tournaments. Please try again later.";
+  list.textContent="Unable to load tournaments.";
   return;
  }
 
  list.replaceChildren();
 
  if(!data.length){
-  list.textContent="No tournaments available right now. Stay tuned!";
+  list.textContent="No tournaments available right now.";
   return;
  }
 
@@ -210,22 +160,50 @@ async function showPublicTournaments(){
   game.textContent="🎮 Game: "+t.game;
 
   const prize=document.createElement("p");
-  prize.textContent="🏆 Prize: "+(t.prize || "To be announced");
+  prize.textContent="🏆 Prize: "+(t.prize||"To be announced");
 
   const date=document.createElement("p");
   date.textContent="📅 Date: "+new Date(t.tournament_date).toLocaleString();
 
   const status=document.createElement("p");
   status.className="status";
-  status.textContent="Status: "+(t.status || "Upcoming");
+  status.textContent="Status: "+(t.status||"Upcoming");
 
   card.append(title,game,prize,date,status);
   list.append(card);
  });
 }
 
+document.getElementById("playerForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ const msg=document.getElementById("registrationMessage");
+ const form=e.target;
+ const button=form.querySelector("button");
+
+ button.disabled=true;
+ msg.textContent="Submitting registration...";
+
+ const {error}=await tournamentDB.from("players").insert({
+  player_name:document.getElementById("playerName").value.trim(),
+  game:document.getElementById("playerGame").value,
+  game_uid:document.getElementById("playerUID").value.trim()
+ });
+
+ button.disabled=false;
+
+ if(error){
+  msg.textContent="Registration failed. Please try again.";
+  return;
+ }
+
+ msg.textContent="Registration successful! Welcome to FF ARENA.";
+ form.reset();
+});
+
 showPublicTournaments();
 </script>
 
 </body>
-</html>
+ </html>
+ 
