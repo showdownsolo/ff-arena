@@ -15,8 +15,9 @@ main{max-width:650px;margin:25px auto;padding:15px}
 .card{background:#171717;padding:20px;border:1px solid #333;border-radius:14px;margin-bottom:18px}
 h2{color:#ff4655}
 input,select{width:100%;padding:13px;margin:8px 0 15px;background:#090909;color:white;border:1px solid #555;border-radius:8px}
-button{width:100%;padding:13px;margin:6px 0;background:#e32636;color:white;border:0;border-radius:8px;font-weight:bold}
+button{width:100%;padding:13px;margin:6px 0;background:#e32636;color:white;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
 .secondary{background:#444}
+.linkbtn{background:transparent;color:#ff6975;text-decoration:underline}
 .statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .stat{background:#252525;padding:18px;text-align:center;border-radius:10px}
 .stat strong{display:block;color:#ff4655;font-size:25px;margin-top:8px}
@@ -26,6 +27,7 @@ button{width:100%;padding:13px;margin:6px 0;background:#e32636;color:white;borde
 </style>
 </head>
 <body>
+
 <header>
 <h1>🔥 FF ARENA</h1>
 <p>PLAYER ACCOUNT & PROFILE</p>
@@ -46,7 +48,19 @@ button{width:100%;padding:13px;margin:6px 0;background:#e32636;color:white;borde
 <button onclick="signup()">Create Account</button>
 <button class="secondary" onclick="login()">Login</button>
 
-<p class="small">Use your own email account. Never share your password or verification code with anyone.</p>
+<button class="linkbtn" onclick="resendConfirmation()">Resend Confirmation Email</button>
+<button class="linkbtn" onclick="forgotPassword()">Forgot Password?</button>
+
+<p class="small">Use your own email account. Never share your password or verification code.</p>
+</section>
+
+<section id="resetBox" class="card hidden">
+<h2>🔐 Set New Password</h2>
+<label>New Password</label>
+<input id="newPassword" type="password" placeholder="Enter new password" autocomplete="new-password">
+<label>Confirm New Password</label>
+<input id="confirmPassword" type="password" placeholder="Confirm new password" autocomplete="new-password">
+<button onclick="updatePassword()">Update Password</button>
 </section>
 
 <section id="profileBox" class="card hidden">
@@ -89,10 +103,16 @@ button{width:100%;padding:13px;margin:6px 0;background:#e32636;color:white;borde
 const SUPABASE_URL = "https://xynejuirnaxvkemcipaf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_f2yCMe9xU6mKIjLCvSedWw_FETNK7oT";
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const REDIRECT_URL = "https://ff-arena-i8j1.netlify.app/profile.html";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 let currentUser = null;
 let myProfile = null;
+let recoveryMode = false;
 
 const $ = id => document.getElementById(id);
 
@@ -108,6 +128,7 @@ function escapeHTML(value){
 
 function showAuth(){
   $("authBox").classList.remove("hidden");
+  $("resetBox").classList.add("hidden");
   $("profileBox").classList.add("hidden");
   $("statsBox").classList.add("hidden");
   $("historyBox").classList.add("hidden");
@@ -115,7 +136,18 @@ function showAuth(){
 
 function showProfile(){
   $("authBox").classList.add("hidden");
+  $("resetBox").classList.add("hidden");
   $("profileBox").classList.remove("hidden");
+}
+
+function showReset(){
+  recoveryMode = true;
+  $("authBox").classList.add("hidden");
+  $("profileBox").classList.add("hidden");
+  $("statsBox").classList.add("hidden");
+  $("historyBox").classList.add("hidden");
+  $("resetBox").classList.remove("hidden");
+  message("Reset link verified. Enter your new password.");
 }
 
 async function signup(){
@@ -128,7 +160,13 @@ async function signup(){
 
   message("Creating your account...");
 
-  const {data,error} = await db.auth.signUp({email,password});
+  const {data,error} = await db.auth.signUp({
+    email,
+    password,
+    options:{
+      emailRedirectTo: REDIRECT_URL
+    }
+  });
 
   if(error) return message("Signup error: "+error.message);
 
@@ -136,7 +174,7 @@ async function signup(){
     currentUser = data.user;
     await loadProfile();
   }else{
-    message("Account created! Email inbox mein confirmation link check karo, phir login karo.");
+    message("Account created! Gmail mein confirmation email check karo.");
   }
 }
 
@@ -144,11 +182,16 @@ async function login(){
   const email = $("email").value.trim();
   const password = $("password").value;
 
-  if(!email || !password) return message("Email aur password enter karo.");
+  if(!email || !password){
+    return message("Email aur password enter karo.");
+  }
 
   message("Logging in...");
 
-  const {data,error} = await db.auth.signInWithPassword({email,password});
+  const {data,error} = await db.auth.signInWithPassword({
+    email,
+    password
+  });
 
   if(error) return message("Login error: "+error.message);
 
@@ -156,7 +199,87 @@ async function login(){
   await loadProfile();
 }
 
+async function resendConfirmation(){
+  const email = $("email").value.trim();
+
+  if(!email){
+    return message("Pehle apna email address enter karo.");
+  }
+
+  message("Sending fresh confirmation email...");
+
+  const {error} = await db.auth.resend({
+    type:"signup",
+    email,
+    options:{
+      emailRedirectTo:REDIRECT_URL
+    }
+  });
+
+  if(error){
+    return message("Resend error: "+error.message);
+  }
+
+  message("Confirmation email sent! Gmail inbox aur Spam folder check karo.");
+}
+
+async function forgotPassword(){
+  const email = $("email").value.trim();
+
+  if(!email){
+    return message("Pehle apna registered email enter karo.");
+  }
+
+  message("Sending password reset email...");
+
+  const {error} = await db.auth.resetPasswordForEmail(email,{
+    redirectTo:REDIRECT_URL
+  });
+
+  if(error){
+    return message("Password reset error: "+error.message);
+  }
+
+  message("Password reset email sent! Gmail inbox aur Spam folder check karo.");
+}
+
+async function updatePassword(){
+  const password = $("newPassword").value;
+  const confirm = $("confirmPassword").value;
+
+  if(password.length < 6){
+    return message("Password minimum 6 characters ka hona chahiye.");
+  }
+
+  if(password !== confirm){
+    return message("Dono passwords match nahi kar rahe.");
+  }
+
+  message("Updating your password...");
+
+  const {error} = await db.auth.updateUser({
+    password:password
+  });
+
+  if(error){
+    return message("Password update error: "+error.message);
+  }
+
+  recoveryMode = false;
+  $("newPassword").value = "";
+  $("confirmPassword").value = "";
+
+  message("Password updated successfully! Ab login kar sakte ho.");
+
+  await db.auth.signOut();
+  currentUser = null;
+  myProfile = null;
+  showAuth();
+}
+
 async function loadProfile(){
+  if(!currentUser) return;
+
   message("Loading your private profile...");
 
   const {data,error} = await db
@@ -190,6 +313,10 @@ async function loadProfile(){
 }
 
 async function saveProfile(){
+  if(!currentUser){
+    return message("Please login first.");
+  }
+
   const player_name = $("playerName").value.trim();
   const game = $("game").value;
   const game_uid = $("gameUid").value.trim();
@@ -215,9 +342,11 @@ async function saveProfile(){
       .insert({user_id:currentUser.id,player_name,game,game_uid});
   }
 
-  if(response.error) return message("Save error: "+response.error.message);
+  if(response.error){
+    return message("Save error: "+response.error.message);
+  }
 
-  message("✅ Profile saved successfully!");
+  message("Profile saved successfully!");
   await loadProfile();
 }
 
@@ -226,7 +355,7 @@ async function loadStats(){
   $("historyBox").classList.remove("hidden");
 
   const {data,error} = await db.from("tournament_results")
-    .select("points,wins:placement,kills,placement,created_at")
+    .select("points,kills,placement,created_at")
     .eq("player_name",myProfile.player_name)
     .eq("game",myProfile.game);
 
@@ -236,6 +365,7 @@ async function loadStats(){
   }
 
   const rows = data || [];
+
   const totalPoints = rows.reduce((sum,r)=>sum+Number(r.points||0),0);
   const totalKills = rows.reduce((sum,r)=>sum+Number(r.kills||0),0);
   const totalWins = rows.filter(r=>Number(r.placement)===1).length;
@@ -257,18 +387,38 @@ async function loadStats(){
 
 async function logout(){
   const {error} = await db.auth.signOut();
+
   if(error) return message(error.message);
 
   currentUser = null;
   myProfile = null;
+  recoveryMode = false;
+
   showAuth();
   message("Logged out successfully.");
 }
 
+db.auth.onAuthStateChange((event,session)=>{
+  if(event === "PASSWORD_RECOVERY"){
+    showReset();
+  }
+
+  if(event === "SIGNED_OUT"){
+    currentUser = null;
+    myProfile = null;
+    if(!recoveryMode){
+      showAuth();
+    }
+  }
+});
+
 async function start(){
   try{
     const {data,error} = await db.auth.getSession();
+
     if(error) throw error;
+
+    if(recoveryMode) return;
 
     if(data.session){
       currentUser = data.session.user;
@@ -282,14 +432,6 @@ async function start(){
     message("ERROR: "+error.message);
   }
 }
-
-db.auth.onAuthStateChange((event,session)=>{
-  if(event==="SIGNED_OUT"){
-    currentUser=null;
-    myProfile=null;
-    showAuth();
-  }
-});
 
 start();
 </script>
