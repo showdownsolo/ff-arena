@@ -3,75 +3,141 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FF ARENA Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090909;color:white;font-family:Arial}
 header{background:#171717;padding:20px;border-bottom:2px solid #e32626}
-h1{color:#ff3333;margin:0}
-main{padding:20px;max-width:800px;margin:auto}
-.card{background:#191919;padding:20px;margin:15px 0;border:1px solid #333;border-radius:12px}
-button{background:#e32626;color:white;border:0;padding:12px 18px;border-radius:7px;cursor:pointer}
+h1,h2{color:#ff3333}
+main{max-width:750px;margin:auto;padding:18px}
+.card{background:#191919;border:1px solid #383838;border-radius:12px;padding:18px;margin:15px 0}
+input,select,button{width:100%;padding:13px;margin:8px 0;border-radius:7px}
+input,select{background:#252525;color:white;border:1px solid #444}
+button{background:#e32626;color:white;border:0;font-weight:bold}
+.tournament{border-bottom:1px solid #444;padding:12px 0}
+small{color:#aaa}
 #status{color:#aaa}
 </style>
 </head>
 <body>
-<header>
-<h1>FF ARENA ADMIN</h1>
-</header>
+<header><h1>FF ARENA ADMIN</h1></header>
 <main>
 <p id="status">Verifying admin access...</p>
+
 <div id="dashboard" hidden>
-<div class="card"><h2>Dashboard</h2><p>Welcome, Admin!</p></div>
-<div class="card"><h3>Players</h3><p>0</p></div>
-<div class="card"><h3>Tournaments</h3><p>0</p></div>
-<div class="card"><h3>Games</h3><p>2</p></div>
-<div class="card"><h3>News</h3><p>1</p></div>
+<div class="card">
+<h2>ADD TOURNAMENT</h2>
+<form id="tournamentForm">
+<input id="title" placeholder="Tournament name" required>
+<select id="game" required>
+<option value="">Select Game</option>
+<option>Free Fire</option>
+<option>Free Fire MAX</option>
+<option>BGMI</option>
+</select>
+<label>Tournament date and time</label>
+<input id="date" type="datetime-local" required>
+<input id="prize" placeholder="Prize (e.g. ₹1000)" required>
+<button type="submit">ADD TOURNAMENT</button>
+</form>
+<p id="formMsg"></p>
+</div>
+
+<div class="card">
+<h2>TOURNAMENT LIST</h2>
+<div id="tournamentList">Loading...</div>
+</div>
 <button id="logout">LOGOUT</button>
 </div>
 </main>
 
 <script>
 const db=supabase.createClient(
- "https://xynejuirnaxvkemcipaf.supabase.co",
- "sb_publishable_f2yCMe9xU6mKIjLCvSedWw_FETNK7oT"
+"https://xynejuirnaxvkemcipaf.supabase.co",
+"sb_publishable_f2yCMe9xU6mKIjLCvSedWw_FETNK7oT"
 );
 
-async function verifyAdmin(){
- const status=document.getElementById("status");
- const dashboard=document.getElementById("dashboard");
+async function start(){
+const status=document.getElementById("status");
+const {data:{user},error}=await db.auth.getUser();
 
- const {data:{user},error}=await db.auth.getUser();
-
- if(error || !user){
-  window.location.replace("admin-login.html");
-  return;
- }
-
- const {data:admin,error:checkError}=await db
-  .from("admin_users")
-  .select("user_id")
-  .eq("user_id",user.id)
-  .maybeSingle();
-
- if(checkError || !admin){
-  await db.auth.signOut();
-  window.location.replace("admin-login.html");
-  return;
- }
-
- status.textContent="Admin access verified.";
- dashboard.hidden=false;
+if(error || !user){
+location.replace("admin-login.html");
+return;
 }
 
-document.getElementById("logout").addEventListener("click",async()=>{
- await db.auth.signOut();
- window.location.replace("admin-login.html");
+const {data:admin,error:checkError}=await db
+.from("admin_users").select("user_id")
+.eq("user_id",user.id).maybeSingle();
+
+if(checkError || !admin){
+await db.auth.signOut();
+location.replace("admin-login.html");
+return;
+}
+
+status.textContent="Admin verified.";
+document.getElementById("dashboard").hidden=false;
+loadTournaments();
+}
+
+async function loadTournaments(){
+const list=document.getElementById("tournamentList");
+list.textContent="Loading...";
+
+const {data,error}=await db.from("tournaments")
+.select("*").order("created_at",{ascending:false});
+
+if(error){list.textContent=error.message;return;}
+list.replaceChildren();
+
+if(!data.length){
+list.textContent="No tournaments added yet.";
+return;
+}
+
+data.forEach(t=>{
+const item=document.createElement("div");
+item.className="tournament";
+const name=document.createElement("strong");
+name.textContent=t.title;
+const details=document.createElement("p");
+details.textContent=t.game+" | "+t.prize;
+const date=document.createElement("small");
+date.textContent=new Date(t.tournament_date).toLocaleString();
+item.append(name,details,date);
+list.append(item);
+});
+}
+
+document.getElementById("tournamentForm")
+.addEventListener("submit",async e=>{
+e.preventDefault();
+const msg=document.getElementById("formMsg");
+msg.textContent="Adding tournament...";
+
+const {error}=await db.from("tournaments").insert({
+title:document.getElementById("title").value.trim(),
+game:document.getElementById("game").value,
+tournament_date:new Date(document.getElementById("date").value).toISOString(),
+prize:document.getElementById("prize").value.trim()
 });
 
-verifyAdmin();
+if(error){msg.textContent="Error: "+error.message;return;}
+
+msg.textContent="Tournament added successfully!";
+e.target.reset();
+loadTournaments();
+});
+
+document.getElementById("logout").onclick=async()=>{
+await db.auth.signOut();
+location.replace("admin-login.html");
+};
+
+start();
 </script>
 </body>
 </html>
