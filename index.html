@@ -4,206 +4,421 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FF ARENA | Official Gaming Website</title>
+<title>FF ARENA | Gaming Community</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
+:root{--red:#ff3030;--bg:#090909;--panel:#171717;--muted:#aaa}
+*{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{background:#080808;color:white;font-family:Arial,sans-serif}
-header{background:#111;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;border-bottom:2px solid #e32626}
-.logo{font-size:26px;font-weight:900;color:#ff3030}
+body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+header{background:#111;border-bottom:2px solid var(--red);padding:17px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:25px;font-weight:900;color:var(--red);letter-spacing:2px}
 nav{display:flex;gap:15px;flex-wrap:wrap}
-nav a{color:white;text-decoration:none;font-size:14px}
-nav a:hover{color:#ff3030}
-.hero{min-height:420px;padding:85px 20px;text-align:center;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(120deg,#240000,#090909 65%,#350000)}
-.hero h1{font-size:clamp(38px,8vw,65px);color:#ff3030}
-.hero p{color:#ccc;line-height:1.7;margin:18px auto;max-width:520px}
-.btn,button{display:inline-block;background:#e32626;color:white;padding:13px 22px;border:0;border-radius:7px;text-decoration:none;font-weight:bold;cursor:pointer}
-section{padding:55px 7%}
-.heading{text-align:center;font-size:29px;color:#ff3030;margin-bottom:30px}
-.games,.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
-.card{background:#191919;border:1px solid #333;border-radius:12px;padding:23px;text-align:center}
-.card h3{color:#ff4040;margin-bottom:12px}
-.card p{color:#bbb;line-height:1.6}
-.tournament{background:#191919;border:1px solid #e32626;border-radius:12px;padding:20px;margin:15px auto;max-width:600px}
-.tournament h3{color:#ff4040;margin-bottom:12px}
-.tournament p{color:#ccc;margin:8px 0}
-.status{color:#55dc83!important}
-.news-item{background:#191919;padding:20px;border-left:3px solid #e32626;border-radius:8px;margin:12px auto;max-width:600px;color:#ddd}
-input,select{width:100%;padding:13px;margin:9px 0;background:#252525;color:white;border:1px solid #444;border-radius:7px}
-#registrationMessage{margin-top:12px;color:#65e69a}
-footer{background:#111;text-align:center;padding:30px 15px;border-top:2px solid #e32626;color:#999;line-height:2}
-footer strong{color:#ff3030}
-#publicTournamentList{text-align:center;color:#bbb}
-@media(max-width:550px){header{justify-content:center;gap:15px}nav{justify-content:center}section{padding:40px 5%}}
+nav a{color:white;text-decoration:none;font-size:13px}
+nav a:hover{color:var(--red)}
+.hero{text-align:center;padding:75px 18px;background:linear-gradient(120deg,#260000,#101010,#260000)}
+.hero h1{font-size:clamp(35px,8vw,65px);margin:0;color:var(--red)}
+.hero p{color:#ddd}
+.btn{background:var(--red);border:0;color:white;padding:12px 20px;border-radius:6px;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{background:#c90000}
+section{padding:35px 6%;scroll-margin-top:20px}
+h2{color:var(--red);margin-top:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
+.card,.panel{background:var(--panel);padding:20px;border:1px solid #333;border-radius:10px;margin-bottom:12px}
+.card h3{margin-top:0}
+input,select,textarea{width:100%;padding:13px;margin:7px 0 14px;border-radius:6px;border:1px solid #444;background:#101010;color:white}
+label{font-size:14px;color:#ddd}
+form{max-width:550px}
+.small{font-size:13px;color:var(--muted)}
+.item{padding:14px 0;border-bottom:1px solid #333}
+.item:last-child{border:0}
+.rank{color:#ffcf40;font-weight:bold}
+footer{text-align:center;padding:25px;background:#111;color:#aaa;border-top:1px solid #333}
+.empty{color:#aaa;padding:15px 0}
+.status{font-size:14px;margin-top:10px;color:#ffcf40}
+.searchbox{max-width:500px}
 </style>
 </head>
-
 <body>
 
 <header>
-<div class="logo">🔥 FF ARENA</div>
-<nav>
-<a href="#home">Home</a>
-<a href="#games">Games</a>
-<a href="#tournaments">Tournaments</a>
-<a href="#register">Register</a>
-<a href="#leaderboard">Leaderboard</a>
-<a href="#news">News</a>
-<a href="#contact">Contact</a>
-</nav>
+  <div class="logo">FF ARENA</div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#games">Games</a>
+    <a href="#tournaments">Tournaments</a>
+    <a href="#register">Register</a>
+    <a href="#leaderboard">Leaderboard</a>
+    <a href="#news">News</a>
+  </nav>
 </header>
 
-<section class="hero" id="home">
-<h1>WELCOME TO FF ARENA</h1>
-<p>Your ultimate gaming destination. Join tournaments, register as a player and show your gaming skills!</p>
-<a href="#tournaments" class="btn">EXPLORE TOURNAMENTS</a>
-</section>
+<div class="hero" id="home">
+  <h1>WELCOME TO FF ARENA</h1>
+  <p>Play • Compete • Win</p>
+  <p>Your gaming community starts here.</p>
+  <a class="btn" href="#tournaments">Explore Tournaments</a>
+</div>
 
 <section id="games">
-<h2 class="heading">🎮 OUR GAMES</h2>
-<div class="games">
-<div class="card"><h3>FREE FIRE</h3><p>Join the battle and show your gaming skills.</p></div>
-<div class="card"><h3>FREE FIRE MAX</h3><p>Enter the arena and compete with players.</p></div>
-<div class="card"><h3>BGMI</h3><p>Get ready for exciting gaming competitions.</p></div>
-</div>
+  <h2>🎮 OUR GAMES</h2>
+  <div class="cards">
+    <div class="card"><h3>🔥 Free Fire</h3><p>Join the battle.</p></div>
+    <div class="card"><h3>⚡ Free Fire MAX</h3><p>Experience the action.</p></div>
+    <div class="card"><h3>🎯 BGMI</h3><p>Compete with players.</p></div>
+  </div>
 </section>
 
 <section id="tournaments">
-<h2 class="heading">🔥 LIVE TOURNAMENTS</h2>
-<div id="publicTournamentList">Loading tournaments...</div>
+  <h2>🏆 LIVE TOURNAMENTS</h2>
+  <div id="tournamentList"><p class="empty">Loading tournaments...</p></div>
+</section>
+
+<section id="tournament-register">
+  <h2>🎮 TOURNAMENT REGISTRATION</h2>
+  <div class="panel">
+    <form id="tournamentForm">
+      <label>Your Game Name</label>
+      <input id="trName" maxlength="30" required placeholder="Enter game name">
+      <label>Select Game</label>
+      <select id="trGame" required>
+        <option value="">Choose game</option>
+        <option>Free Fire</option>
+        <option>Free Fire MAX</option>
+        <option>BGMI</option>
+      </select>
+      <label>Game UID</label>
+      <input id="trUid" maxlength="30" required placeholder="Enter your game UID">
+      <label>Select Tournament</label>
+      <select id="trTournament" required>
+        <option value="">Loading tournaments...</option>
+      </select>
+      <button class="btn" type="submit">Register for Tournament</button>
+      <p id="trMessage" class="status"></p>
+    </form>
+    <p class="small">Your Game UID is used for registration and is not displayed publicly.</p>
+  </div>
 </section>
 
 <section id="register">
-<h2 class="heading">📝 PLAYER REGISTRATION</h2>
-<div class="card" style="max-width:500px;margin:auto">
-<h3>JOIN FF ARENA</h3>
-<form id="playerForm">
-<input id="playerName" placeholder="Your Game Name" required maxlength="30">
-<select id="playerGame" required>
-<option value="">Select Game</option>
-<option>Free Fire</option>
-<option>Free Fire MAX</option>
-<option>BGMI</option>
-</select>
-<input id="playerUID" placeholder="Your Game UID" required maxlength="30">
-<button type="submit" style="width:100%">REGISTER NOW</button>
-</form>
-<p id="registrationMessage"></p>
-</div>
+  <h2>📝 PLAYER REGISTRATION</h2>
+  <div class="panel">
+    <form id="playerForm">
+      <label>Game Name</label>
+      <input id="playerName" maxlength="30" required placeholder="Enter your game name">
+      <label>Select Game</label>
+      <select id="playerGame" required>
+        <option value="">Choose game</option>
+        <option>Free Fire</option>
+        <option>Free Fire MAX</option>
+        <option>BGMI</option>
+      </select>
+      <label>Game UID</label>
+      <input id="playerUid" maxlength="30" required placeholder="Enter your game UID">
+      <button class="btn" type="submit">Register Now</button>
+      <p id="playerMessage" class="status"></p>
+    </form>
+    <p class="small">Only your gaming details are requested. Never share your account password.</p>
+  </div>
 </section>
 
 <section id="leaderboard">
-<h2 class="heading">🏆 LEADERBOARD</h2>
-<div class="card"><h3>TOP PLAYERS</h3><p>Leaderboard coming soon. Stay tuned!</p></div>
+  <h2>🏆 LIVE LEADERBOARD</h2>
+  <div id="leaderboardList"><p class="empty">Loading leaderboard...</p></div>
+</section>
+
+<section id="player-search">
+  <h2>🔍 PLAYER SEARCH</h2>
+  <input class="searchbox" id="searchInput" placeholder="Search player name or game..." autocomplete="off">
+  <div id="searchResults"><p class="small">Search players listed on the public leaderboard.</p></div>
 </section>
 
 <section id="news">
-<h2 class="heading">📰 GAMING NEWS</h2>
-<div class="news-item"><strong>FF ARENA IS LIVE!</strong><p>Our gaming community website is now online.</p></div>
-<div class="news-item"><strong>TOURNAMENT UPDATES</strong><p>Check this page regularly for new tournaments.</p></div>
-</section>
-
-<section class="features">
-<div class="card"><h3>🏆 COMPETE</h3><p>Take part in gaming tournaments.</p></div>
-<div class="card"><h3>🔥 IMPROVE</h3><p>Build your gaming skills.</p></div>
-<div class="card"><h3>🎯 ACHIEVE</h3><p>Work towards becoming a champion.</p></div>
+  <h2>📰 LATEST NEWS</h2>
+  <div id="newsList"><p class="empty">Loading news...</p></div>
 </section>
 
 <section id="contact">
-<h2 class="heading">CONTACT US</h2>
-<div class="card"><h3>FF ARENA SUPPORT</h3><p>Stay connected with FF ARENA for website updates.</p></div>
+  <h2>📩 CONTACT</h2>
+  <div class="card">
+    <p>Welcome to FF ARENA!</p>
+    <p class="small">Stay tuned for tournament updates and gaming news.</p>
+  </div>
 </section>
 
 <footer>
-<strong>🔥 FF ARENA</strong>
-<p>Gaming • Tournaments • Community</p>
-<p>© 2026 FF ARENA. All rights reserved.</p>
+  <p>© 2026 FF ARENA. All rights reserved.</p>
+  <p class="small">Play Fair • Respect Players • Enjoy Gaming</p>
 </footer>
 
 <script>
-const tournamentDB = supabase.createClient(
- "https://xynejuirnaxvkemcipaf.supabase.co",
- "sb_publishable_f2yCMe9xU6mKIjLCvSedWw_FETNK7oT"
-);
+const SUPABASE_URL = "https://xynejuirnaxvkemcipaf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_f2yCMe9xU6mKIjLCvSedWw_FETNK7oT";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-async function showPublicTournaments(){
- const list=document.getElementById("publicTournamentList");
- list.textContent="Loading tournaments...";
+let tournamentCache = [];
+let leaderboardCache = [];
 
- const {data,error}=await tournamentDB
- .from("tournaments")
- .select("id,title,game,tournament_date,prize,status")
- .order("tournament_date",{ascending:true});
-
- if(error){
-  list.textContent="Unable to load tournaments.";
-  return;
- }
-
- list.replaceChildren();
-
- if(!data.length){
-  list.textContent="No tournaments available right now.";
-  return;
- }
-
- data.forEach(t=>{
-  const card=document.createElement("div");
-  card.className="tournament";
-
-  const title=document.createElement("h3");
-  title.textContent=t.title;
-
-  const game=document.createElement("p");
-  game.textContent="🎮 Game: "+t.game;
-
-  const prize=document.createElement("p");
-  prize.textContent="🏆 Prize: "+(t.prize||"To be announced");
-
-  const date=document.createElement("p");
-  date.textContent="📅 Date: "+new Date(t.tournament_date).toLocaleString();
-
-  const status=document.createElement("p");
-  status.className="status";
-  status.textContent="Status: "+(t.status||"Upcoming");
-
-  card.append(title,game,prize,date,status);
-  list.append(card);
- });
+function showMessage(id, message, success=false) {
+  const el = document.getElementById(id);
+  el.textContent = message;
+  el.style.color = success ? "#5be38a" : "#ffcf40";
 }
 
-document.getElementById("playerForm").addEventListener("submit",async e=>{
- e.preventDefault();
+function safeText(value) {
+  return String(value ?? "");
+}
 
- const msg=document.getElementById("registrationMessage");
- const form=e.target;
- const button=form.querySelector("button");
+function formatDate(value) {
+  if (!value) return "Date not announced";
+  const d = new Date(value);
+  return isNaN(d) ? "Date not announced" : d.toLocaleString();
+}
 
- button.disabled=true;
- msg.textContent="Submitting registration...";
+async function loadTournaments() {
+  const list = document.getElementById("tournamentList");
+  const select = document.getElementById("trTournament");
 
- const {error}=await tournamentDB.from("players").insert({
-  player_name:document.getElementById("playerName").value.trim(),
-  game:document.getElementById("playerGame").value,
-  game_uid:document.getElementById("playerUID").value.trim()
- });
+  const {data, error} = await db
+    .from("tournaments")
+    .select("id,title,game,tournament_date,prize,status")
+    .order("tournament_date", {ascending:true});
 
- button.disabled=false;
+  if (error) {
+    list.textContent = "Unable to load tournaments. Please try again later.";
+    select.innerHTML = '<option value="">Tournaments unavailable</option>';
+    return;
+  }
 
- if(error){
-  msg.textContent="Registration failed. Please try again.";
-  return;
- }
+  tournamentCache = data || [];
+  list.replaceChildren();
+  select.innerHTML = '<option value="">Choose tournament</option>';
 
- msg.textContent="Registration successful! Welcome to FF ARENA.";
- form.reset();
+  if (!tournamentCache.length) {
+    list.textContent = "No tournaments available right now.";
+    select.innerHTML = '<option value="">No tournaments available</option>';
+    return;
+  }
+
+  tournamentCache.forEach(t => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const title = document.createElement("h3");
+    title.textContent = "🏆 " + safeText(t.title);
+
+    const game = document.createElement("p");
+    game.textContent = "Game: " + safeText(t.game);
+
+    const prize = document.createElement("p");
+    prize.textContent = "Prize: " + safeText(t.prize);
+
+    const date = document.createElement("p");
+    date.textContent = "Date: " + formatDate(t.tournament_date);
+
+    const status = document.createElement("p");
+    status.className = "small";
+    status.textContent = "Status: " + safeText(t.status);
+
+    card.append(title, game, prize, date, status);
+    list.appendChild(card);
+
+    if (t.status === "upcoming") {
+      const option = document.createElement("option");
+      option.value = t.id;
+      option.textContent = t.title + " - " + t.game;
+      select.appendChild(option);
+    }
+  });
+}
+
+async function loadLeaderboard() {
+  const list = document.getElementById("leaderboardList");
+
+  const {data, error} = await db
+    .from("leaderboard")
+    .select("id,player_name,game,points,wins")
+    .order("points", {ascending:false})
+    .limit(100);
+
+  if (error) {
+    list.textContent = "Leaderboard is temporarily unavailable.";
+    return;
+  }
+
+  leaderboardCache = data || [];
+  list.replaceChildren();
+
+  if (!leaderboardCache.length) {
+    list.textContent = "Leaderboard is empty. Check back soon!";
+    return;
+  }
+
+  leaderboardCache.forEach((p, index) => {
+    const item = document.createElement("div");
+    item.className = "item";
+
+    const name = document.createElement("strong");
+    name.className = "rank";
+    name.textContent = "#" + (index + 1) + " " + safeText(p.player_name);
+
+    const details = document.createElement("p");
+    details.className = "small";
+    details.textContent = safeText(p.game) + " • " +
+      safeText(p.points) + " points • " +
+      safeText(p.wins) + " wins";
+
+    item.append(name, details);
+    list.appendChild(item);
+  });
+
+  renderSearch();
+}
+
+function renderSearch() {
+  const query = document.getElementById("searchInput").value.trim().toLowerCase();
+  const results = document.getElementById("searchResults");
+  results.replaceChildren();
+
+  if (!query) {
+    results.textContent = "Search public leaderboard players by name or game.";
+    return;
+  }
+
+  const matches = leaderboardCache.filter(p =>
+    safeText(p.player_name).toLowerCase().includes(query) ||
+    safeText(p.game).toLowerCase().includes(query)
+  );
+
+  if (!matches.length) {
+    results.textContent = "No matching leaderboard players found.";
+    return;
+  }
+
+  matches.forEach(p => {
+    const item = document.createElement("div");
+    item.className = "item";
+    const name = document.createElement("strong");
+    name.textContent = safeText(p.player_name);
+    const detail = document.createElement("p");
+    detail.className = "small";
+    detail.textContent = safeText(p.game) + " • " + safeText(p.points) + " points";
+    item.append(name, detail);
+    results.appendChild(item);
+  });
+}
+
+async function loadNews() {
+  const list = document.getElementById("newsList");
+
+  const {data, error} = await db
+    .from("news")
+    .select("id,title,content,created_at")
+    .eq("is_published", true)
+    .order("created_at", {ascending:false})
+    .limit(20);
+
+  if (error) {
+    list.textContent = "News is temporarily unavailable.";
+    return;
+  }
+
+  list.replaceChildren();
+
+  if (!data || !data.length) {
+    list.textContent = "No news published yet. Stay tuned!";
+    return;
+  }
+
+  data.forEach(n => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const title = document.createElement("h3");
+    title.textContent = "📰 " + safeText(n.title);
+
+    const content = document.createElement("p");
+    content.textContent = safeText(n.content);
+
+    const date = document.createElement("p");
+    date.className = "small";
+    date.textContent = formatDate(n.created_at);
+
+    card.append(title, content, date);
+    list.appendChild(card);
+  });
+}
+
+document.getElementById("playerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const button = e.submitter;
+  button.disabled = true;
+  showMessage("playerMessage", "Registering...");
+
+  const player_name = document.getElementById("playerName").value.trim();
+  const game = document.getElementById("playerGame").value;
+  const game_uid = document.getElementById("playerUid").value.trim();
+
+  const {error} = await db.from("players").insert({
+    player_name, game, game_uid
+  });
+
+  if (error) {
+    showMessage("playerMessage",
+      error.code === "23505" ? "This registration already exists." :
+      "Registration failed. Please check your details and try again.");
+  } else {
+    e.target.reset();
+    showMessage("playerMessage", "Registration successful! Welcome to FF ARENA.", true);
+  }
+  button.disabled = false;
 });
 
-showPublicTournaments();
-</script>
+document.getElementById("tournamentForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const button = e.submitter;
+  button.disabled = true;
+  showMessage("trMessage", "Submitting registration...");
 
+  const player_name = document.getElementById("trName").value.trim();
+  const game = document.getElementById("trGame").value;
+  const game_uid = document.getElementById("trUid").value.trim();
+  const tournament_id = document.getElementById("trTournament").value;
+
+  const selected = tournamentCache.find(t => t.id === tournament_id);
+  if (!selected || selected.status !== "upcoming") {
+    showMessage("trMessage", "Please select an available upcoming tournament.");
+    button.disabled = false;
+    return;
+  }
+
+  const {error} = await db.from("tournament_registrations").insert({
+    player_name, game, game_uid, tournament_id
+  });
+
+  if (error) {
+    showMessage("trMessage",
+      error.code === "23505" ? "You have already registered for this tournament." :
+      "Registration failed. Please check your details and try again.");
+  } else {
+    e.target.reset();
+    showMessage("trMessage", "Tournament registration successful! Good luck!", true);
+  }
+
+  button.disabled = false;
+});
+
+document.getElementById("searchInput").addEventListener("input", renderSearch);
+
+async function startWebsite() {
+  await Promise.all([
+    loadTournaments(),
+    loadLeaderboard(),
+    loadNews()
+  ]);
+}
+
+startWebsite();
+</script>
 </body>
- </html>
- 
+</html>
