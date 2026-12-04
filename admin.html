@@ -4,140 +4,258 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FF ARENA Admin</title>
+<title>FF ARENA Admin Panel</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090909;color:white;font-family:Arial}
 header{background:#171717;padding:20px;border-bottom:2px solid #e32626}
 h1,h2{color:#ff3333}
-main{max-width:750px;margin:auto;padding:18px}
-.card{background:#191919;border:1px solid #383838;border-radius:12px;padding:18px;margin:15px 0}
-input,select,button{width:100%;padding:13px;margin:8px 0;border-radius:7px}
-input,select{background:#252525;color:white;border:1px solid #444}
-button{background:#e32626;color:white;border:0;font-weight:bold}
-.tournament{border-bottom:1px solid #444;padding:12px 0}
+main{max-width:850px;margin:auto;padding:18px}
+.card{background:#191919;border:1px solid #383838;border-radius:12px;padding:20px;margin:18px 0}
+input,select{width:100%;padding:13px;margin:8px 0;background:#252525;color:white;border:1px solid #444;border-radius:7px}
+button{background:#e32626;color:white;border:0;padding:12px 16px;border-radius:7px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.player,.tournament{padding:15px 0;border-bottom:1px solid #444}
+.player p,.tournament p{color:#bbb;margin:8px 0;overflow-wrap:anywhere}
+.delete{background:#a51e1e;margin-top:8px}
 small{color:#aaa}
 #status{color:#aaa}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.stat{background:#222;padding:16px;border-radius:9px;text-align:center}
+.stat strong{display:block;color:#ff3333;font-size:26px;margin-top:8px}
 </style>
 </head>
 <body>
-<header><h1>FF ARENA ADMIN</h1></header>
+
+<header><h1>🔥 FF ARENA ADMIN</h1></header>
+
 <main>
 <p id="status">Verifying admin access...</p>
 
 <div id="dashboard" hidden>
+
+<div class="stats">
+ <div class="stat">Players<strong id="playerCount">0</strong></div>
+ <div class="stat">Tournaments<strong id="tournamentCount">0</strong></div>
+</div>
+
 <div class="card">
-<h2>ADD TOURNAMENT</h2>
+<h2>🏆 ADD TOURNAMENT</h2>
 <form id="tournamentForm">
-<input id="title" placeholder="Tournament name" required>
+<input id="title" placeholder="Tournament Name" required maxlength="80">
 <select id="game" required>
 <option value="">Select Game</option>
 <option>Free Fire</option>
 <option>Free Fire MAX</option>
 <option>BGMI</option>
 </select>
-<label>Tournament date and time</label>
+<label>Tournament Date</label>
 <input id="date" type="datetime-local" required>
-<input id="prize" placeholder="Prize (e.g. ₹1000)" required>
+<input id="prize" placeholder="Prize (e.g. ₹1000)" required maxlength="80">
 <button type="submit">ADD TOURNAMENT</button>
 </form>
-<p id="formMsg"></p>
+<p id="tournamentMessage"></p>
 </div>
 
 <div class="card">
-<h2>TOURNAMENT LIST</h2>
+<h2>📋 TOURNAMENT LIST</h2>
 <div id="tournamentList">Loading...</div>
 </div>
-<button id="logout">LOGOUT</button>
+
+<div class="card">
+<h2>👥 REGISTERED PLAYERS</h2>
+<div id="playerList">Loading players...</div>
+</div>
+
+<button id="refresh">REFRESH DATA</button>
+<button id="logout" style="background:#555;margin-left:8px">LOGOUT</button>
+
 </div>
 </main>
 
 <script>
 const db=supabase.createClient(
-"https://xynejuirnaxvkemcipaf.supabase.co",
-"sb_publishable_f2yCMe9xU6mKIjLCvSedWw_FETNK7oT"
+ "https://xynejuirnaxvkemcipaf.supabase.co",
+ "sb_publishable_f2yCMe9xU6mKIjLCvSedWw_FETNK7oT"
 );
 
 async function start(){
-const status=document.getElementById("status");
-const {data:{user},error}=await db.auth.getUser();
+ const {data:{user},error}=await db.auth.getUser();
 
-if(error || !user){
-location.replace("admin-login.html");
-return;
+ if(error || !user){
+  location.replace("admin-login.html");
+  return;
+ }
+
+ const {data:admin,error:checkError}=await db
+ .from("admin_users")
+ .select("user_id")
+ .eq("user_id",user.id)
+ .maybeSingle();
+
+ if(checkError || !admin){
+  await db.auth.signOut();
+  location.replace("admin-login.html");
+  return;
+ }
+
+ document.getElementById("status").textContent="Admin access verified.";
+ document.getElementById("dashboard").hidden=false;
+
+ await refreshData();
 }
 
-const {data:admin,error:checkError}=await db
-.from("admin_users").select("user_id")
-.eq("user_id",user.id).maybeSingle();
-
-if(checkError || !admin){
-await db.auth.signOut();
-location.replace("admin-login.html");
-return;
+async function refreshData(){
+ await loadPlayers();
+ await loadTournaments();
 }
 
-status.textContent="Admin verified.";
-document.getElementById("dashboard").hidden=false;
-loadTournaments();
+async function loadPlayers(){
+ const list=document.getElementById("playerList");
+ list.textContent="Loading players...";
+
+ const {data,error}=await db
+ .from("players")
+ .select("id,player_name,game,game_uid,created_at")
+ .order("created_at",{ascending:false});
+
+ if(error){
+  list.textContent="Unable to load players: "+error.message;
+  return;
+ }
+
+ document.getElementById("playerCount").textContent=data.length;
+ list.replaceChildren();
+
+ if(!data.length){
+  list.textContent="No players registered yet.";
+  return;
+ }
+
+ data.forEach(p=>{
+  const item=document.createElement("div");
+  item.className="player";
+
+  const name=document.createElement("strong");
+  name.textContent=p.player_name;
+
+  const game=document.createElement("p");
+  game.textContent="Game: "+p.game;
+
+  const uid=document.createElement("p");
+  uid.textContent="Game UID: "+p.game_uid;
+
+  const date=document.createElement("small");
+  date.textContent="Registered: "+new Date(p.created_at).toLocaleString();
+
+  const del=document.createElement("button");
+  del.className="delete";
+  del.textContent="DELETE PLAYER";
+  del.onclick=()=>deletePlayer(p.id,del);
+
+  item.append(name,game,uid,date,document.createElement("br"),del);
+  list.append(item);
+ });
+}
+
+async function deletePlayer(id,button){
+ if(!confirm("Are you sure you want to delete this player?"))return;
+
+ button.disabled=true;
+ button.textContent="Deleting...";
+
+ const {error}=await db.from("players").delete().eq("id",id);
+
+ if(error){
+  alert("Delete failed: "+error.message);
+  button.disabled=false;
+  button.textContent="DELETE PLAYER";
+  return;
+ }
+
+ await loadPlayers();
 }
 
 async function loadTournaments(){
-const list=document.getElementById("tournamentList");
-list.textContent="Loading...";
+ const list=document.getElementById("tournamentList");
+ list.textContent="Loading tournaments...";
 
-const {data,error}=await db.from("tournaments")
-.select("*").order("created_at",{ascending:false});
+ const {data,error}=await db
+ .from("tournaments")
+ .select("*")
+ .order("created_at",{ascending:false});
 
-if(error){list.textContent=error.message;return;}
-list.replaceChildren();
+ if(error){
+  list.textContent="Unable to load tournaments: "+error.message;
+  return;
+ }
 
-if(!data.length){
-list.textContent="No tournaments added yet.";
-return;
+ document.getElementById("tournamentCount").textContent=data.length;
+ list.replaceChildren();
+
+ if(!data.length){
+  list.textContent="No tournaments added yet.";
+  return;
+ }
+
+ data.forEach(t=>{
+  const item=document.createElement("div");
+  item.className="tournament";
+
+  const title=document.createElement("strong");
+  title.textContent=t.title;
+
+  const game=document.createElement("p");
+  game.textContent="Game: "+t.game;
+
+  const prize=document.createElement("p");
+  prize.textContent="Prize: "+(t.prize||"Not announced");
+
+  const date=document.createElement("small");
+  date.textContent=new Date(t.tournament_date).toLocaleString();
+
+  item.append(title,game,prize,date);
+  list.append(item);
+ });
 }
 
-data.forEach(t=>{
-const item=document.createElement("div");
-item.className="tournament";
-const name=document.createElement("strong");
-name.textContent=t.title;
-const details=document.createElement("p");
-details.textContent=t.game+" | "+t.prize;
-const date=document.createElement("small");
-date.textContent=new Date(t.tournament_date).toLocaleString();
-item.append(name,details,date);
-list.append(item);
+document.getElementById("tournamentForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ const msg=document.getElementById("tournamentMessage");
+ const btn=e.target.querySelector("button");
+ btn.disabled=true;
+ msg.textContent="Adding tournament...";
+
+ const {error}=await db.from("tournaments").insert({
+  title:document.getElementById("title").value.trim(),
+  game:document.getElementById("game").value,
+  tournament_date:new Date(document.getElementById("date").value).toISOString(),
+  prize:document.getElementById("prize").value.trim()
+ });
+
+ btn.disabled=false;
+
+ if(error){
+  msg.textContent="Error: "+error.message;
+  return;
+ }
+
+ msg.textContent="Tournament added successfully!";
+ e.target.reset();
+ await loadTournaments();
 });
-}
 
-document.getElementById("tournamentForm")
-.addEventListener("submit",async e=>{
-e.preventDefault();
-const msg=document.getElementById("formMsg");
-msg.textContent="Adding tournament...";
-
-const {error}=await db.from("tournaments").insert({
-title:document.getElementById("title").value.trim(),
-game:document.getElementById("game").value,
-tournament_date:new Date(document.getElementById("date").value).toISOString(),
-prize:document.getElementById("prize").value.trim()
-});
-
-if(error){msg.textContent="Error: "+error.message;return;}
-
-msg.textContent="Tournament added successfully!";
-e.target.reset();
-loadTournaments();
-});
+document.getElementById("refresh").onclick=refreshData;
 
 document.getElementById("logout").onclick=async()=>{
-await db.auth.signOut();
-location.replace("admin-login.html");
+ await db.auth.signOut();
+ location.replace("admin-login.html");
 };
 
 start();
 </script>
 </body>
-</html>
+  </html>
+  
