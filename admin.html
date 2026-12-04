@@ -3,71 +3,75 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FF ARENA Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090909;color:white;font-family:Arial}
-header{background:#171717;padding:20px;border-bottom:2px solid red}
-header h2{color:#ff3030;margin:0}
-main{padding:22px;max-width:1000px;margin:auto}
-.welcome{margin:28px 0}
-.welcome h1{font-size:28px}
-.welcome p{color:#aaa}
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.card{background:#191919;border:1px solid #333;border-radius:12px;padding:20px}
-.card h3{color:#ff3030}
-.number{font-size:30px;font-weight:bold}
-.card p{color:#aaa}
-h2.section{border-left:4px solid red;padding-left:12px;margin-top:35px}
-.actions{display:grid;gap:12px}
-button{background:#e52222;color:white;border:0;padding:15px;border-radius:8px;font-size:15px}
-footer{text-align:center;padding:25px;color:#888}
-@media(max-width:400px){.cards{grid-template-columns:1fr}}
+header{background:#171717;padding:20px;border-bottom:2px solid #e32626}
+h1{color:#ff3333;margin:0}
+main{padding:20px;max-width:800px;margin:auto}
+.card{background:#191919;padding:20px;margin:15px 0;border:1px solid #333;border-radius:12px}
+button{background:#e32626;color:white;border:0;padding:12px 18px;border-radius:7px;cursor:pointer}
+#status{color:#aaa}
 </style>
 </head>
 <body>
 <header>
-<h2>🔴 FF ARENA ADMIN</h2>
+<h1>FF ARENA ADMIN</h1>
 </header>
 <main>
-<div class="welcome">
-<h1>Welcome, Admin 👑</h1>
-<p>Manage your gaming community.</p>
-</div>
-
-<h2 class="section">Dashboard Overview</h2>
-<div class="cards">
-<div class="card">
-<h3>👥 Total Players</h3>
-<div class="number">0</div>
-<p>Registered players</p>
-</div>
-<div class="card">
-<h3>🏆 Tournaments</h3>
-<div class="number">0</div>
-<p>Active tournaments</p>
-</div>
-<div class="card">
-<h3>🎮 Games</h3>
-<div class="number">2</div>
-<p>Games listed</p>
-</div>
-<div class="card">
-<h3>📰 News</h3>
-<div class="number">1</div>
-<p>Published news</p>
-</div>
-</div>
-
-<h2 class="section">Management</h2>
-<div class="actions">
-<button onclick="alert('Player management coming soon!')">👥 Manage Players</button>
-<button onclick="alert('Tournament management coming soon!')">🏆 Manage Tournaments</button>
-<button onclick="alert('News management coming soon!')">📰 Manage Gaming News</button>
-<button onclick="alert('Settings coming soon!')">⚙️ Website Settings</button>
+<p id="status">Verifying admin access...</p>
+<div id="dashboard" hidden>
+<div class="card"><h2>Dashboard</h2><p>Welcome, Admin!</p></div>
+<div class="card"><h3>Players</h3><p>0</p></div>
+<div class="card"><h3>Tournaments</h3><p>0</p></div>
+<div class="card"><h3>Games</h3><p>2</p></div>
+<div class="card"><h3>News</h3><p>1</p></div>
+<button id="logout">LOGOUT</button>
 </div>
 </main>
-<footer>FF ARENA © 2026 | Admin Panel</footer>
+
+<script>
+const db=supabase.createClient(
+ "https://xynejuirnaxvkemcipaf.supabase.co",
+ "sb_publishable_f2yCMe9xU6mKIjLCvSedWw_FETNK7oT"
+);
+
+async function verifyAdmin(){
+ const status=document.getElementById("status");
+ const dashboard=document.getElementById("dashboard");
+
+ const {data:{user},error}=await db.auth.getUser();
+
+ if(error || !user){
+  window.location.replace("admin-login.html");
+  return;
+ }
+
+ const {data:admin,error:checkError}=await db
+  .from("admin_users")
+  .select("user_id")
+  .eq("user_id",user.id)
+  .maybeSingle();
+
+ if(checkError || !admin){
+  await db.auth.signOut();
+  window.location.replace("admin-login.html");
+  return;
+ }
+
+ status.textContent="Admin access verified.";
+ dashboard.hidden=false;
+}
+
+document.getElementById("logout").addEventListener("click",async()=>{
+ await db.auth.signOut();
+ window.location.replace("admin-login.html");
+});
+
+verifyAdmin();
+</script>
 </body>
 </html>
