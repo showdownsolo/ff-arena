@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FF ARENA Player Profile</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{background:#171717;padding:18px;text-align:center;border-bottom:2px solid #e32636}
+h1{color:#ff3949;margin:0}
+main{max-width:650px;margin:25px auto;padding:15px}
+.card{background:#171717;padding:20px;border:1px solid #333;border-radius:14px;margin-bottom:18px}
+h2{color:#ff4655}
+input,select{width:100%;padding:13px;margin:8px 0 15px;background:#090909;color:white;border:1px solid #555;border-radius:8px}
+button{width:100%;padding:13px;margin:6px 0;background:#e32636;color:white;border:0;border-radius:8px;font-weight:bold}
+.secondary{background:#444}
+.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat{background:#252525;padding:18px;text-align:center;border-radius:10px}
+.stat strong{display:block;color:#ff4655;font-size:25px;margin-top:8px}
+#message{padding:12px;background:#252525;border-radius:8px;color:#ffd36b;overflow-wrap:anywhere}
+.hidden{display:none}
+.small{color:#aaa;font-size:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+<h1>🔥 FF ARENA</h1>
+<p>PLAYER ACCOUNT & PROFILE</p>
+</header>
+
+<main>
+<div id="message">Connecting to FF ARENA...</div>
+
+<section id="authBox" class="card hidden">
+<h2>Player Account</h2>
+
+<label>Email Address</label>
+<input id="email" type="email" placeholder="Your email address" autocomplete="email">
+
+<label>Password</label>
+<input id="password" type="password" placeholder="Create or enter password" autocomplete="current-password">
+
+<button onclick="signup()">Create Account</button>
+<button class="secondary" onclick="login()">Login</button>
+
+<p class="small">Use your own email account. Never share your password or verification code with anyone.</p>
+</section>
+
+<section id="profileBox" class="card hidden">
+<h2>👤 My Player Profile</h2>
+
+<label>Player Name</label>
+<input id="playerName" maxlength="30" placeholder="Your gaming name">
+
+<label>Game</label>
+<select id="game">
+<option>Free Fire</option>
+<option>Free Fire MAX</option>
+<option>BGMI</option>
+</select>
+
+<label>Game UID</label>
+<input id="gameUid" maxlength="30" placeholder="Your game UID">
+
+<button onclick="saveProfile()">Save Profile</button>
+<button class="secondary" onclick="logout()">Logout</button>
+</section>
+
+<section id="statsBox" class="card hidden">
+<h2>🏆 My Statistics</h2>
+<div class="statgrid">
+<div class="stat">Total Points<strong id="points">0</strong></div>
+<div class="stat">Total Wins<strong id="wins">0</strong></div>
+<div class="stat">Matches<strong id="matches">0</strong></div>
+<div class="stat">Total Kills<strong id="kills">0</strong></div>
+</div>
+</section>
+
+<section id="historyBox" class="card hidden">
+<h2>📋 Tournament History</h2>
+<div id="history">No results yet.</div>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://xynejuirnaxvkemcipaf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_f2yCMe9xU6mKIjLCvSedWw_FETNK7oT";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser = null;
+let myProfile = null;
+
+const $ = id => document.getElementById(id);
+
+function message(text){
+  $("message").textContent = text;
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function showAuth(){
+  $("authBox").classList.remove("hidden");
+  $("profileBox").classList.add("hidden");
+  $("statsBox").classList.add("hidden");
+  $("historyBox").classList.add("hidden");
+}
+
+function showProfile(){
+  $("authBox").classList.add("hidden");
+  $("profileBox").classList.remove("hidden");
+}
+
+async function signup(){
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if(!email || password.length < 6){
+    return message("Valid email aur minimum 6-character password enter karo.");
+  }
+
+  message("Creating your account...");
+
+  const {data,error} = await db.auth.signUp({email,password});
+
+  if(error) return message("Signup error: "+error.message);
+
+  if(data.session){
+    currentUser = data.user;
+    await loadProfile();
+  }else{
+    message("Account created! Email inbox mein confirmation link check karo, phir login karo.");
+  }
+}
+
+async function login(){
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if(!email || !password) return message("Email aur password enter karo.");
+
+  message("Logging in...");
+
+  const {data,error} = await db.auth.signInWithPassword({email,password});
+
+  if(error) return message("Login error: "+error.message);
+
+  currentUser = data.user;
+  await loadProfile();
+}
+
+async function loadProfile(){
+  message("Loading your private profile...");
+
+  const {data,error} = await db
+    .from("player_profiles")
+    .select("*")
+    .eq("user_id",currentUser.id)
+    .maybeSingle();
+
+  if(error) return message("Profile error: "+error.message);
+
+  if(!data){
+    myProfile = null;
+    $("playerName").value = "";
+    $("gameUid").value = "";
+    $("game").value = "Free Fire";
+    showProfile();
+    message("Welcome! Create your player profile.");
+    $("statsBox").classList.add("hidden");
+    $("historyBox").classList.add("hidden");
+    return;
+  }
+
+  myProfile = data;
+  $("playerName").value = data.player_name || "";
+  $("game").value = data.game || "Free Fire";
+  $("gameUid").value = data.game_uid || "";
+
+  showProfile();
+  message("Welcome back, "+data.player_name+"!");
+  await loadStats();
+}
+
+async function saveProfile(){
+  const player_name = $("playerName").value.trim();
+  const game = $("game").value;
+  const game_uid = $("gameUid").value.trim();
+
+  if(player_name.length < 2 || player_name.length > 30){
+    return message("Player name 2-30 characters ka hona chahiye.");
+  }
+
+  if(game_uid.length < 3 || game_uid.length > 30){
+    return message("Game UID 3-30 characters ka hona chahiye.");
+  }
+
+  message("Saving profile...");
+
+  let response;
+
+  if(myProfile){
+    response = await db.from("player_profiles")
+      .update({player_name,game,game_uid})
+      .eq("user_id",currentUser.id);
+  }else{
+    response = await db.from("player_profiles")
+      .insert({user_id:currentUser.id,player_name,game,game_uid});
+  }
+
+  if(response.error) return message("Save error: "+response.error.message);
+
+  message("✅ Profile saved successfully!");
+  await loadProfile();
+}
+
+async function loadStats(){
+  $("statsBox").classList.remove("hidden");
+  $("historyBox").classList.remove("hidden");
+
+  const {data,error} = await db.from("tournament_results")
+    .select("points,wins:placement,kills,placement,created_at")
+    .eq("player_name",myProfile.player_name)
+    .eq("game",myProfile.game);
+
+  if(error){
+    message("Stats error: "+error.message);
+    return;
+  }
+
+  const rows = data || [];
+  const totalPoints = rows.reduce((sum,r)=>sum+Number(r.points||0),0);
+  const totalKills = rows.reduce((sum,r)=>sum+Number(r.kills||0),0);
+  const totalWins = rows.filter(r=>Number(r.placement)===1).length;
+
+  $("points").textContent = totalPoints;
+  $("wins").textContent = totalWins;
+  $("matches").textContent = rows.length;
+  $("kills").textContent = totalKills;
+
+  $("history").innerHTML = rows.length
+    ? rows.map(r=>`
+      <div class="stat" style="margin:8px 0;text-align:left">
+        Position: ${escapeHTML(r.placement)}
+        | Kills: ${escapeHTML(r.kills)}
+        | Points: ${escapeHTML(r.points)}
+      </div>`).join("")
+    : "No tournament results yet.";
+}
+
+async function logout(){
+  const {error} = await db.auth.signOut();
+  if(error) return message(error.message);
+
+  currentUser = null;
+  myProfile = null;
+  showAuth();
+  message("Logged out successfully.");
+}
+
+async function start(){
+  try{
+    const {data,error} = await db.auth.getSession();
+    if(error) throw error;
+
+    if(data.session){
+      currentUser = data.session.user;
+      await loadProfile();
+    }else{
+      showAuth();
+      message("Login or create your player account.");
+    }
+  }catch(error){
+    showAuth();
+    message("ERROR: "+error.message);
+  }
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_OUT"){
+    currentUser=null;
+    myProfile=null;
+    showAuth();
+  }
+});
+
+start();
+</script>
+</body>
+  </html>
+  
