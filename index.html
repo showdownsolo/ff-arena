@@ -5,107 +5,227 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FF ARENA | Gaming Community</title>
+<meta name="description" content="FF ARENA - Gaming tournaments, competitions and gaming news.">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#090909;color:white;font-family:Arial,sans-serif}
-header{background:#151515;padding:20px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #ed2020}
-.logo{font-size:27px;font-weight:900;color:#ff2929}
-nav a{color:white;text-decoration:none;margin-left:15px;font-size:13px}
-.hero{text-align:center;padding:100px 20px;background:linear-gradient(135deg,#240000,#090909 70%)}
-.hero h1{font-size:48px;color:#ff2929}
-.hero p{color:#ccc;margin:15px}
-.btn{display:inline-block;background:#ed2020;color:white;padding:13px 25px;border-radius:6px;text-decoration:none;margin-top:15px;font-weight:bold}
+html{scroll-behavior:smooth}
+body{
+ background:#080808;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#111;padding:18px 6%;
+ display:flex;justify-content:space-between;
+ align-items:center;flex-wrap:wrap;
+ border-bottom:2px solid #e32626;
+}
+.logo{font-size:25px;font-weight:900;color:#ff3030}
+nav{display:flex;gap:17px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px}
+nav a:hover{color:#ff3030}
+.hero{
+ min-height:430px;padding:90px 20px;
+ text-align:center;display:flex;
+ flex-direction:column;justify-content:center;
+ background:linear-gradient(120deg,#190000,#090909 60%,#300000);
+}
+.hero h1{font-size:clamp(38px,8vw,65px);color:#ff3030}
+.hero p{color:#ccc;margin:18px auto;max-width:500px;line-height:1.7}
+.btn{
+ display:inline-block;background:#e32626;color:white;
+ padding:13px 24px;border-radius:6px;
+ text-decoration:none;font-weight:bold;
+}
 section{padding:55px 7%}
-h2{font-size:27px;margin-bottom:25px;border-left:4px solid red;padding-left:12px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
-.card{background:#181818;border:1px solid #333;padding:22px;border-radius:12px}
-.card h3{color:#ff3535;margin-bottom:12px}
+.heading{text-align:center;font-size:29px;color:#ff3030;margin-bottom:30px}
+.games,.features{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:20px;
+}
+.card{
+ background:#171717;border:1px solid #333;
+ border-radius:12px;padding:25px;
+ text-align:center;
+}
+.card h3{color:#ff4040;margin-bottom:12px}
 .card p{color:#bbb;line-height:1.6}
-table{width:100%;border-collapse:collapse;background:#181818}
-td,th{padding:15px;text-align:left;border-bottom:1px solid #333}
-th{color:#ff3535}
-footer{text-align:center;background:#151515;padding:25px;color:#aaa}
-@media(max-width:600px){
-header{padding:18px;flex-direction:column;gap:15px}
-nav a{margin:0 5px}
-.hero h1{font-size:36px}
+.tournament{
+ background:#171717;border:1px solid #e32626;
+ border-radius:12px;padding:20px;margin:15px auto;
+ max-width:600px;
+}
+.tournament h3{color:#ff4040;margin-bottom:12px}
+.tournament p{color:#ccc;margin:8px 0}
+.status{color:#55dc83;font-weight:bold}
+.news-item{
+ background:#171717;padding:20px;
+ border-left:3px solid #e32626;border-radius:8px;
+ margin:12px auto;max-width:600px;color:#ddd;
+}
+footer{
+ background:#111;text-align:center;
+ padding:30px 15px;border-top:2px solid #e32626;
+ color:#999;line-height:2;
+}
+footer strong{color:#ff3030}
+#publicTournamentList{text-align:center;color:#bbb}
+@media(max-width:550px){
+ header{justify-content:center;gap:15px}
+ nav{justify-content:center}
+ section{padding:40px 5%}
 }
 </style>
 </head>
+
 <body>
 
 <header>
-<div class="logo">FF ARENA 🔴</div>
+<div class="logo">🔥 FF ARENA</div>
 <nav>
-<a href="#home">HOME</a>
-<a href="#games">GAMES</a>
-<a href="#tournaments">TOURNAMENTS</a>
-<a href="#leaderboard">RANKS</a>
+<a href="#home">Home</a>
+<a href="#games">Games</a>
+<a href="#tournaments">Tournaments</a>
+<a href="#leaderboard">Leaderboard</a>
+<a href="#news">News</a>
+<a href="#contact">Contact</a>
 </nav>
 </header>
 
-<div class="hero" id="home">
+<section class="hero" id="home">
 <h1>WELCOME TO FF ARENA</h1>
-<p>Your Gaming Universe Starts Here.</p>
-<a href="#games" class="btn">EXPLORE ARENA</a>
-</div>
+<p>Your gaming destination. Discover tournaments, compete with players and become a champion!</p>
+<a href="#tournaments" class="btn">EXPLORE TOURNAMENTS</a>
+</section>
 
 <section id="games">
-<h2>🎮 OUR GAMES</h2>
-<div class="cards">
+<h2 class="heading">🎮 OUR GAMES</h2>
+<div class="games">
 <div class="card">
 <h3>FREE FIRE</h3>
-<p>Enter the battle arena and show your skills.</p>
+<p>Join the battle and show your gaming skills.</p>
+</div>
+<div class="card">
+<h3>FREE FIRE MAX</h3>
+<p>Enter the arena and compete with other players.</p>
 </div>
 <div class="card">
 <h3>BGMI</h3>
-<p>Discover the world of competitive gaming.</p>
-</div>
-<div class="card">
-<h3>MORE GAMES</h3>
-<p>More exciting games coming soon.</p>
+<p>Get ready for exciting gaming competitions.</p>
 </div>
 </div>
 </section>
 
 <section id="tournaments">
-<h2>🏆 TOURNAMENTS</h2>
-<div class="card">
-<h3>COMING SOON</h3>
-<p>Our gaming tournaments will be announced here.</p>
-</div>
+<h2 class="heading">🔥 LIVE TOURNAMENTS</h2>
+<div id="publicTournamentList">Loading tournaments...</div>
 </section>
 
 <section id="leaderboard">
-<h2>👑 LEADERBOARD</h2>
-<table>
-<tr><th>RANK</th><th>PLAYER</th><th>POINTS</th></tr>
-<tr><td>01</td><td>Player One</td><td>--</td></tr>
-<tr><td>02</td><td>Player Two</td><td>--</td></tr>
-<tr><td>03</td><td>Player Three</td><td>--</td></tr>
-</table>
+<h2 class="heading">🏆 LEADERBOARD</h2>
+<div class="card">
+<h3>TOP PLAYERS</h3>
+<p>Leaderboard coming soon. Stay tuned!</p>
+</div>
 </section>
 
 <section id="news">
-<h2>📰 GAMING NEWS</h2>
+<h2 class="heading">📰 GAMING NEWS</h2>
+<div class="news-item">
+<strong>FF ARENA IS LIVE!</strong>
+<p>Our gaming community website is now online.</p>
+</div>
+<div class="news-item">
+<strong>TOURNAMENT UPDATES</strong>
+<p>Check this page regularly for new tournaments.</p>
+</div>
+</section>
+
+<section class="features">
 <div class="card">
-<h3>FF ARENA IS HERE!</h3>
-<p>Welcome to our new gaming community.</p>
+<h3>🏆 COMPETE</h3>
+<p>Take part in gaming tournaments.</p>
+</div>
+<div class="card">
+<h3>🔥 IMPROVE</h3>
+<p>Build your skills and gaming experience.</p>
+</div>
+<div class="card">
+<h3>🎯 ACHIEVE</h3>
+<p>Work towards becoming a champion.</p>
 </div>
 </section>
 
 <section id="contact">
-<h2>📩 CONTACT</h2>
+<h2 class="heading">CONTACT US</h2>
 <div class="card">
-<p>Welcome to FF ARENA. Stay connected with our gaming community!</p>
+<h3>FF ARENA SUPPORT</h3>
+<p>For website-related questions and updates, stay connected with FF ARENA.</p>
 </div>
 </section>
 
 <footer>
-<p>© 2026 FF ARENA | All Rights Reserved</p>
-<p>Made for Gamers ❤️</p>
+<strong>🔥 FF ARENA</strong>
+<p>Gaming • Tournaments • Community</p>
+<p>© 2026 FF ARENA. All rights reserved.</p>
 </footer>
 
+<script>
+const tournamentDB = supabase.createClient(
+ "https://xynejuirnaxvkemcipaf.supabase.co",
+ "sb_publishable_f2yCMe9xU6mKIjLCvSedWw_FETNK7oT"
+);
+
+async function showPublicTournaments(){
+ const list=document.getElementById("publicTournamentList");
+ list.textContent="Loading tournaments...";
+
+ const {data,error}=await tournamentDB
+  .from("tournaments")
+  .select("id,title,game,tournament_date,prize,status")
+  .order("tournament_date",{ascending:true});
+
+ if(error){
+  list.textContent="Unable to load tournaments. Please try again later.";
+  return;
+ }
+
+ list.replaceChildren();
+
+ if(!data.length){
+  list.textContent="No tournaments available right now. Stay tuned!";
+  return;
+ }
+
+ data.forEach(t=>{
+  const card=document.createElement("div");
+  card.className="tournament";
+
+  const title=document.createElement("h3");
+  title.textContent=t.title;
+
+  const game=document.createElement("p");
+  game.textContent="🎮 Game: "+t.game;
+
+  const prize=document.createElement("p");
+  prize.textContent="🏆 Prize: "+(t.prize || "To be announced");
+
+  const date=document.createElement("p");
+  date.textContent="📅 Date: "+new Date(t.tournament_date).toLocaleString();
+
+  const status=document.createElement("p");
+  status.className="status";
+  status.textContent="Status: "+(t.status || "Upcoming");
+
+  card.append(title,game,prize,date,status);
+  list.append(card);
+ });
+}
+
+showPublicTournaments();
+</script>
+
 </body>
-  </html>
-  
+</html>
